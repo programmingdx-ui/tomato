@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terra Focus — Pomodoro &amp; Botanical Garden Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        alabaster: '#FAF8F5',
+                        stone: '#F2EDE6',
+                        hairline: '#E5DFD5',
+                        forest: {
+                            DEFAULT: '#1A2E22',
+                            muted: '#5A6E62',
+                            emerald: '#2D6A4F',
+                            emeraldHover: '#22523D',
+                            soft: '#E9F3EE',
+                        },
+                        terracotta: {
+                            DEFAULT: '#D95D39',
+                            hover: '#BE4D2C',
+                            soft: '#FBEFEB',
+                        },
+                        brass: {
+                            DEFAULT: '#B38542',
+                            soft: '#F8F2E6',
+                            border: '#DFCCA8',
+                        },
+                        night: {
+                            bg: '#0D1410',
+                            surface: '#15201A',
+                            elevated: '#1D2B23',
+                            border: '#2A3C31',
+                            text: '#EDF4EF',
+                            muted: '#95A99D',
+                        }
+                    },
+                    keyframes: {
+                        breeze: {
+                            '0%, 100%': { transform: 'rotate(-1.2deg)' },
+                            '50%': { transform: 'rotate(1.2deg)' },
+                        },
+                        growPop: {
+                            '0%': { transform: 'scale(0.92)', opacity: '0.65' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    },
+                    animation: {
+                        'gentle-breeze': 'breeze 4.5s ease-in-out infinite',
+                        'grow-pop': 'growPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        body {
+            background-color: #FAF8F5;
+            color: #1A2E22;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+        html.dark body {
+            background-color: #0D1410;
+            color: #EDF4EF;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-ring {
+            transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        input[type="range"].terra-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            height: 28px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input[type="range"].terra-slider::-webkit-slider-runnable-track {
+            height: 7px;
+            border-radius: 9999px;
+            background: #E5DFD5;
+        }
+        input[type="range"].terra-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: #2D6A4F;
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(26, 46, 34, 0.25);
+            margin-top: -7.5px;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        input[type="range"].terra-slider::-moz-range-track {
+            height: 7px;
+            border-radius: 9999px;
+            background: #E5DFD5;
+        }
+        input[type="range"].terra-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: #2D6A4F;
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(26, 46, 34, 0.25);
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        input[type="range"].terra-slider:active::-webkit-slider-thumb {
+            transform: scale(1.15);
+            background: #D95D39;
+        }
+        input[type="range"].terra-slider:active::-moz-range-thumb {
+            transform: scale(1.15);
+            background: #D95D39;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-terracotta/15 selection:text-terracotta">
+
+    <!-- ==================== SINGLE CLEAN MOBILE-FIRST HEADER ==================== -->
+    <header class="sticky top-0 z-30 w-full bg-alabaster/95 backdrop-blur-md border-b border-hairline">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 min-w-0">
+
+            <!-- Brand Title -->
+            <button type="button" onclick="switchView('studio')" class="flex items-center gap-2 text-left shrink-0 focus:outline-none">
+                <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-terracotta text-white flex items-center justify-center text-base sm:text-lg shadow-2xs shrink-0">
+                    🍅
+                </span>
+                <span class="font-display font-bold text-sm sm:text-lg tracking-tight text-forest whitespace-nowrap">
+                    Terra Focus
+                </span>
+            </button>
+
+            <!-- Two-Tab Switcher (Focus Studio & My Garden) -->
+            <nav aria-label="Main Navigation" class="flex items-center p-1 rounded-xl bg-stone border border-hairline shrink-0">
+                <button id="tab-studio" type="button" onclick="switchView('studio')" class="min-h-[36px] px-3 sm:px-4 py-1 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white text-forest shadow-2xs">
+                    Focus Studio
+                </button>
+                <button id="tab-garden" type="button" onclick="switchView('garden')" class="min-h-[36px] px-3 sm:px-4 py-1 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-forest-muted hover:text-forest flex items-center gap-1.5">
+                    <span>My Garden</span>
+                    <span id="header-plant-count" class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-forest-soft text-forest-emerald tabular-nums">0</span>
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- ==================== VIEW 1: FOCUS STUDIO ==================== -->
+    <main id="view-studio" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+
+            <!-- LEFT COLUMN: Timer, Duration Controls, Plant Species & Custom Name -->
+            <section class="lg:col-span-7 bg-white rounded-3xl border border-hairline p-4 sm:p-7 shadow-2xs flex flex-col items-center min-w-0">
+
+                <!-- Mode Selector (Focus 25m / Short Rest 5m / Long Rest 15m) -->
+                <div class="w-full flex flex-col gap-3 pb-5 border-b border-hairline">
+                    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-stone border border-hairline">
+                        <button type="button" data-mode="focus" onclick="selectMode('focus')" class="mode-pill min-h-[40px] px-2 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-terracotta text-white shadow-2xs">
+                            Focus
+                        </button>
+                        <button type="button" data-mode="shortRest" onclick="selectMode('shortRest')" class="mode-pill min-h-[40px] px-2 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-forest-muted hover:text-forest">
+                            Short Rest
+                        </button>
+                        <button type="button" data-mode="longRest" onclick="selectMode('longRest')" class="mode-pill min-h-[40px] px-2 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-forest-muted hover:text-forest">
+                            Long Rest
+                        </button>
+                    </div>
+
+                    <!-- Preset Durations + Custom Minutes (- / + / Direct Input) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" data-preset="15" onclick="setDurationMinutes(15)" class="preset-pill min-h-[36px] px-2.5 py-1 rounded-xl font-mono text-xs font-semibold bg-stone text-forest-muted hover:text-forest border border-transparent transition-colors">15m</button>
+                            <button type="button" data-preset="25" onclick="setDurationMinutes(25)" class="preset-pill min-h-[36px] px-2.5 py-1 rounded-xl font-mono text-xs font-semibold bg-terracotta-soft text-terracotta border border-terracotta/30 transition-colors">25m</button>
+                            <button type="button" data-preset="45" onclick="setDurationMinutes(45)" class="preset-pill min-h-[36px] px-2.5 py-1 rounded-xl font-mono text-xs font-semibold bg-stone text-forest-muted hover:text-forest border border-transparent transition-colors">45m</button>
+                            <button type="button" data-preset="60" onclick="setDurationMinutes(60)" class="preset-pill min-h-[36px] px-2.5 py-1 rounded-xl font-mono text-xs font-semibold bg-stone text-forest-muted hover:text-forest border border-transparent transition-colors">60m</button>
+                        </div>
+
+                        <!-- Stepper & Direct Minutes Input -->
+                        <div class="flex items-center gap-1.5 bg-stone rounded-xl border border-hairline p-1">
+                            <button type="button" onclick="adjustDuration(-5)" aria-label="Decrease 5 minutes" class="w-8 h-8 rounded-lg bg-white text-forest font-bold text-sm hover:bg-terracotta hover:text-white transition-colors">
+                                -5
+                            </button>
+                            <label class="flex items-center gap-1 px-1">
+                                <input id="custom-minutes-input" type="number" min="1" max="180" value="25" onchange="setDurationMinutes(this.value)" class="w-12 text-center font-mono text-xs sm:text-sm font-bold bg-transparent text-forest tabular-nums focus:outline-none" aria-label="Custom minutes">
+                                <span class="text-[11px] font-semibold text-forest-muted">min</span>
+                            </label>
+                            <button type="button" onclick="adjustDuration(5)" aria-label="Increase 5 minutes" class="w-8 h-8 rounded-lg bg-white text-forest font-bold text-sm hover:bg-terracotta hover:text-white transition-colors">
+                                +5
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fine Duration Slider (Draggable on Touch & Mouse) -->
+                    <div class="flex items-center gap-3 pt-0.5">
+                        <span class="text-[11px] font-medium text-forest-muted whitespace-nowrap">Custom time:</span>
+                        <input id="duration-slider" type="range" min="1" max="120" value="25" class="w-full terra-slider" aria-label="Custom session minutes slider">
+                        <span id="duration-badge" class="font-mono text-xs font-bold text-forest tabular-nums whitespace-nowrap">25m</span>
+                    </div>
+                </div>
+
+                <!-- Circular Timer & Growing Botanical Vessel -->
+                <div class="my-5 sm:my-7 flex flex-col items-center w-full">
+                    <div class="relative w-56 h-56 sm:w-68 sm:h-68 flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 260 260">
+                            <circle id="ring-track" cx="130" cy="130" r="114" fill="none" stroke="#EAE4DA" stroke-width="8"/>
+                            <circle id="ring-progress" cx="130" cy="130" r="114" fill="none" stroke="#D95D39" stroke-width="8" stroke-linecap="round" stroke-dasharray="716.28" stroke-dashoffset="716.28" class="progress-ring"/>
+                        </svg>
+
+                        <div class="absolute inset-4 rounded-full bg-alabaster border border-hairline flex flex-col items-center justify-center p-3">
+                            <div id="plant-pot-stage" class="w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center">
+                                <!-- SVG Pot & Plant rendered dynamically -->
+                            </div>
+                            <span id="stage-label" class="mt-0.5 px-2.5 py-0.5 rounded-full bg-white border border-hairline text-[11px] font-semibold text-forest-muted whitespace-nowrap">
+                                Stage 1/5 • Seed
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Countdown Clock & Active Plant Name -->
+                    <div class="mt-3 text-center">
+                        <div id="clock-display" class="font-mono font-bold text-5xl sm:text-6xl tracking-tight text-forest tabular-nums select-none">
+                            25:00
+                        </div>
+                        <p id="session-subtitle" class="mt-1 text-xs sm:text-sm text-forest-muted">
+                            Growing <strong id="active-plant-preview" class="text-forest font-semibold">Sunny Tomato</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Plant Species Picker & Custom Plant Name Input -->
+                <div class="w-full max-w-lg space-y-3 mb-5">
+                    <!-- Custom Plant Name Field -->
+                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-brass-soft border border-brass-border focus-within:border-terracotta transition-colors">
+                        <span class="text-base shrink-0" title="Plant Name">🏷️</span>
+                        <input id="plant-name-input" type="text" maxlength="32" placeholder="Give your plant a name..." oninput="onPlantNameInput(this.value)" class="w-full min-w-0 bg-transparent text-xs sm:text-sm font-semibold text-forest placeholder:text-forest-muted/65 focus:outline-none">
+                        <button type="button" onclick="pickSuggestedName()" title="Suggested name" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/85 hover:bg-white text-[11px] font-bold text-brass border border-brass-border/60 whitespace-nowrap shrink-0 transition-colors">
+                            Suggest
+                        </button>
+                    </div>
+
+                    <!-- 6 Plant Species -->
+                    <div id="species-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Primary Timer Controls -->
+                <div class="w-full max-w-lg flex items-center gap-2">
+                    <button type="button" onclick="resetTimer()" class="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-stone hover:bg-hairline/70 text-forest text-xs sm:text-sm font-bold border border-hairline whitespace-nowrap transition-colors">
+                        Reset
+                    </button>
+
+                    <button id="start-pause-btn" type="button" onclick="toggleStartPause()" class="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white font-display font-bold text-sm sm:text-base shadow-2xs whitespace-nowrap transition-all active:scale-[0.99]">
+                        Start Focus
+                    </button>
+
+                    <button type="button" onclick="completeSessionNow()" title="Complete & harvest now" class="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-forest-soft hover:bg-forest-emerald hover:text-white text-forest-emerald text-xs sm:text-sm font-bold border border-forest-emerald/25 whitespace-nowrap transition-colors">
+                        Harvest
+                    </button>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: Realistic Nature Sounds & Session Summary -->
+            <aside class="lg:col-span-5 space-y-5 min-w-0">
+
+                <!-- Realistic Nature Sounds Mixer -->
+                <section class="bg-white rounded-3xl border border-hairline p-4 sm:p-6 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="font-display font-bold text-base sm:text-lg text-forest">Nature Sounds</h2>
+                            <p class="text-[11px] sm:text-xs text-forest-muted">Drag any slider smoothly to mix soundscapes</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="soundEngine.playCompletionChime()" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-stone hover:bg-brass-soft text-xs font-semibold text-forest border border-hairline whitespace-nowrap transition-colors">
+                                🔔 Bell
+                            </button>
+                            <button type="button" onclick="muteAllSounds()" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-stone hover:bg-terracotta-soft text-xs font-semibold text-forest-muted hover:text-terracotta border border-hairline whitespace-nowrap transition-colors">
+                                Mute
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="sound-channels" class="space-y-4">
+                        <!-- Rendered by JS -->
+                    </div>
+                </section>
+
+                <!-- Today's Focus & Garden Stats -->
+                <section class="bg-white rounded-3xl border border-hairline p-4 sm:p-6 shadow-2xs">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display font-bold text-base text-forest">Today's Progress</h2>
+                        <span id="tomato-cycle-badge" class="font-mono text-xs font-bold text-terracotta tabular-nums">0 🍅</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="p-3 rounded-2xl bg-alabaster border border-hairline">
+                            <div class="text-[11px] text-forest-muted">Focus Time</div>
+                            <div id="stat-today-mins" class="font-mono font-bold text-base sm:text-lg text-forest tabular-nums mt-0.5">0m</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-alabaster border border-hairline">
+                            <div class="text-[11px] text-forest-muted">Plants Grown</div>
+                            <div id="stat-garden-total" class="font-mono font-bold text-base sm:text-lg text-forest-emerald tabular-nums mt-0.5">0</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-alabaster border border-hairline">
+                            <div class="text-[11px] text-forest-muted">Default Rest</div>
+                            <div id="stat-rest-mins" class="font-mono font-bold text-base sm:text-lg text-terracotta tabular-nums mt-0.5">5m</div>
+                        </div>
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- ==================== VIEW 2: MY GARDEN (HISTORY OF FOCUS PLANTS) ==================== -->
+    <section id="view-garden" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+        <div class="bg-white rounded-3xl border border-hairline p-4 sm:p-7 shadow-2xs mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 class="font-display font-bold text-xl sm:text-2xl text-forest">My Garden</h1>
+                    <p class="text-xs sm:text-sm text-forest-muted mt-0.5">
+                        History of all plants grown during your focus sessions, saved on this device.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <select id="garden-filter-species" onchange="renderGarden()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-stone border border-hairline text-xs font-semibold text-forest focus:outline-none">
+                        <option value="all">All Species</option>
+                    </select>
+                    <button type="button" onclick="switchView('studio')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold whitespace-nowrap transition-colors">
+                        + Grow Plant
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="garden-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <!-- Harvested plants rendered here -->
+        </div>
+    </section>
+
+    <!-- ==================== PLANT INSPECTOR / RENAME MODAL ==================== -->
+    <div id="plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl border border-hairline max-w-sm w-full p-5 sm:p-6 shadow-xl">
+            <div id="modal-plant-svg" class="w-32 h-32 mx-auto mb-3 flex items-center justify-center rounded-2xl bg-alabaster border border-hairline"></div>
+            <div class="text-center mb-4">
+                <span id="modal-plant-species" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-forest-soft text-forest-emerald mb-1">Species</span>
+                <h3 id="modal-plant-heading" class="font-display font-bold text-lg text-forest">Plant Details</h3>
+                <p id="modal-plant-meta" class="text-xs text-forest-muted mt-0.5"></p>
+            </div>
+
+            <div class="mb-5">
+                <label for="modal-rename-input" class="block text-xs font-semibold text-forest-muted mb-1.5">Custom Plant Name</label>
+                <input id="modal-rename-input" type="text" maxlength="32" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm font-semibold text-forest focus:outline-none focus:border-forest-emerald">
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="deleteModalPlant()" class="min-h-[40px] px-3 py-2 rounded-xl bg-terracotta-soft text-terracotta text-xs font-bold hover:bg-terracotta hover:text-white transition-colors">
+                    Delete
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closePlantModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-stone text-xs font-bold text-forest">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="saveModalPlantName()" class="min-h-[40px] px-4 py-2 rounded-xl bg-forest-emerald hover:bg-forest-emeraldHover text-white text-xs font-bold transition-colors">
+                        Save Name
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-forest text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold whitespace-nowrap">
+        <span id="toast-message">Saved</span>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. PLANT SPECIES & MULTI-STAGE POT ILLUSTRATIONS
+           ========================================================================= */
+        const PLANT_SPECIES = {
+            tomato: {
+                id: 'tomato',
+                emoji: '🍅',
+                name: 'Cherry Tomato',
+                short: 'Tomato',
+                suggestions: ['Sunny Tomato', 'Ruby Vine', 'Garden Tomato', 'Sweet Cherry']
+            },
+            monstera: {
+                id: 'monstera',
+                emoji: '🌿',
+                name: 'Monstera',
+                short: 'Monstera',
+                suggestions: ['Leafy Monstera', 'Emerald Canopy', 'Quiet Leaf', 'Green Shade']
+            },
+            sakura: {
+                id: 'sakura',
+                emoji: '🌸',
+                name: 'Sakura',
+                short: 'Sakura',
+                suggestions: ['Spring Sakura', 'Blossom Breeze', 'Pink Petal', 'Dawn Bloom']
+            },
+            sunflower: {
+                id: 'sunflower',
+                emoji: '🌻',
+                name: 'Sunflower',
+                short: 'Sunflower',
+                suggestions: ['Golden Ray', 'Sunbeam', 'Bright Meadow', 'Solstice Sun']
+            },
+            lavender: {
+                id: 'lavender',
+                emoji: '🪻',
+                name: 'Lavender',
+                short: 'Lavender',
+                suggestions: ['Calm Lavender', 'Violet Breeze', 'Evening Herb', 'Meadow Mist']
+            },
+            cactus: {
+                id: 'cactus',
+                emoji: '🌵',
+                name: 'Cactus',
+                short: 'Cactus',
+                suggestions: ['Desert Cactus', 'Steady Spine', 'Dune Bloom', 'Prickly Pear']
+            }
+        };
+
+        function buildPlantSVG(speciesId, stage = 5) {
+            const pot = `
+                <ellipse cx="100" cy="184" rx="44" ry="5.5" fill="rgba(26,46,34,0.14)"/>
+                <path d="M68 146 L132 146 L124 181 C123 184 121 185 118 185 L82 185 C79 185 77 184 76 181 Z" fill="#C85A37"/>
+                <rect x="63" y="136" width="74" height="11" rx="3.5" fill="#D96B48"/>
+                <ellipse cx="100" cy="136" rx="32" ry="4.5" fill="#4B3627"/>
+            `;
+
+            if (stage <= 1) {
+                return `<svg viewBox="0 0 200 200" class="w-full h-full animate-grow-pop">
+                    ${pot}
+                    <ellipse cx="100" cy="131" rx="5" ry="3.2" fill="#E4C48E"/>
+                    <path d="M100 129 Q102 123 106 122" stroke="#4D8B4C" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                </svg>`;
+            }
+
+            if (stage === 2) {
+                return `<svg viewBox="0 0 200 200" class="w-full h-full animate-grow-pop">
+                    ${pot}
+                    <path d="M100 136 Q99 120 100 106" stroke="#3C7A45" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    <path d="M100 113 C87 104 79 111 84 118 C89 122 96 118 100 113 Z" fill="#52945B"/>
+                    <path d="M100 110 C113 101 121 108 116 115 C111 119 104 115 100 110 Z" fill="#68A86E"/>
+                </svg>`;
+            }
+
+            let foliage = '';
+            if (speciesId === 'tomato') {
+                foliage = `
+                    <path d="M100 136 C97 108 103 82 99 54" stroke="#1B4332" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                    <path d="M100 115 C76 105 64 114 72 122 C80 129 92 121 100 115 Z" fill="#2D6A4F"/>
+                    <path d="M100 97 C124 87 136 96 128 104 C120 111 108 103 100 97 Z" fill="#40916C"/>
+                    ${stage >= 4 ? `<path d="M100 79 C78 68 68 77 75 84 C82 90 93 84 100 79 Z" fill="#52B788"/>` : ''}
+                    ${stage >= 5 ? `
+                        <circle cx="77" cy="107" r="8.5" fill="#D95D39"/>
+                        <circle cx="123" cy="91" r="9" fill="#C94A27"/>
+                        <circle cx="81" cy="74" r="7.5" fill="#E06D4B"/>
+                    ` : ''}
+                `;
+            } else if (speciesId === 'monstera') {
+                foliage = `
+                    <path d="M100 136 Q80 108 66 86" stroke="#2D6A4F" stroke-width="3.8" fill="none"/>
+                    <path d="M100 136 Q120 108 134 86" stroke="#2D6A4F" stroke-width="3.8" fill="none"/>
+                    <path d="M100 136 Q100 98 100 60" stroke="#40916C" stroke-width="4" fill="none"/>
+                    <ellipse cx="66" cy="82" rx="16" ry="22" transform="rotate(-28 66 82)" fill="#2D6A4F"/>
+                    <ellipse cx="134" cy="82" rx="16" ry="22" transform="rotate(28 134 82)" fill="#40916C"/>
+                    ${stage >= 4 ? `<ellipse cx="100" cy="58" rx="18" ry="24" fill="#52B788"/>` : ''}
+                `;
+            } else if (speciesId === 'sakura') {
+                foliage = `
+                    <path d="M100 136 C94 112 108 94 98 70" stroke="#4E342E" stroke-width="6" stroke-linecap="round" fill="none"/>
+                    <path d="M99 102 L74 86 M101 88 L126 74" stroke="#4E342E" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="74" cy="83" r="16" fill="#F29CB8"/>
+                    <circle cx="126" cy="72" r="16" fill="#E67A9E"/>
+                    ${stage >= 4 ? `<circle cx="100" cy="64" r="21" fill="#F7C1D3"/>` : ''}
+                `;
+            } else if (speciesId === 'sunflower') {
+                foliage = `
+                    <path d="M100 136 L100 66" stroke="#2D6A4F" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M100 114 C78 104 68 114 76 122 C84 128 94 120 100 114 Z" fill="#40916C"/>
+                    <path d="M100 96 C122 86 132 96 124 104 C116 110 106 102 100 96 Z" fill="#52B788"/>
+                    ${stage >= 4 ? `
+                        <g transform="translate(100,60)">
+                            <circle cx="0" cy="-18" r="7" fill="#E9C46A"/>
+                            <circle cx="0" cy="18" r="7" fill="#E9C46A"/>
+                            <circle cx="-18" cy="0" r="7" fill="#E9C46A"/>
+                            <circle cx="18" cy="0" r="7" fill="#E9C46A"/>
+                            <circle cx="-13" cy="-13" r="6.5" fill="#F4D37E"/>
+                            <circle cx="13" cy="13" r="6.5" fill="#F4D37E"/>
+                            <circle cx="13" cy="-13" r="6.5" fill="#F4D37E"/>
+                            <circle cx="-13" cy="13" r="6.5" fill="#F4D37E"/>
+                            <circle cx="0" cy="0" r="12" fill="#4E342E"/>
+                        </g>
+                    ` : ''}
+                `;
+            } else if (speciesId === 'lavender') {
+                foliage = `
+                    <path d="M100 136 L82 82 M100 136 L100 66 M100 136 L118 82" stroke="#2D6A4F" stroke-width="2.8" stroke-linecap="round"/>
+                    <ellipse cx="82" cy="76" rx="5" ry="13" fill="#8E7CC3"/>
+                    <ellipse cx="100" cy="60" rx="5.5" ry="15" fill="#7663B0"/>
+                    <ellipse cx="118" cy="76" rx="5" ry="13" fill="#A696D4"/>
+                `;
+            } else {
+                // Cactus
+                foliage = `
+                    <rect x="88" y="76" width="24" height="60" rx="12" fill="#3B8A5A"/>
+                    <path d="M88 108 H74 V86" stroke="#3B8A5A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    ${stage >= 4 ? `<path d="M112 98 H126 V76" stroke="#489E6A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` : ''}
+                    ${stage >= 5 ? `<circle cx="100" cy="74" r="6" fill="#F28482"/>` : ''}
+                `;
+            }
+
+            return `<svg viewBox="0 0 200 200" class="w-full h-full animate-grow-pop">
+                ${pot}
+                ${foliage}
+            </svg>`;
+        }
+
+        /* =========================================================================
+           2. REALISTIC WEB AUDIO API NATURE SOUNDS ENGINE
+           ========================================================================= */
+        class NatureSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.channels = {
+                    rain: { label: 'Rain', icon: '🌧️', volume: 0, nodes: [], timer: null, gain: null },
+                    forest: { label: 'Forest & Birds', icon: '🐦', volume: 0, nodes: [], timer: null, gain: null },
+                    fire: { label: 'Realistic Fire', icon: '🔥', volume: 0, nodes: [], timer: null, gain: null },
+                    waterfall: { label: 'Waterfall', icon: '🌊', volume: 0, nodes: [], timer: null, gain: null }
+                };
+            }
+
+            ensureCtx() {
+                if (!this.ctx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContextClass();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            noiseBuffer(seconds = 4, type = 'pink') {
+                const length = this.ctx.sampleRate * seconds;
+                const buf = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+
+                for (let i = 0; i < length; i++) {
+                    const white = Math.random() * 2 - 1;
+                    if (type === 'brown') {
+                        last = (last + 0.025 * white) / 1.025;
+                        data[i] = last * 0.48;
+                    } else if (type === 'white') {
+                        data[i] = white * 0.16;
+                    } else {
+                        b0 = 0.99886 * b0 + white * 0.0555179;
+                        b1 = 0.99332 * b1 + white * 0.0750759;
+                        b2 = 0.96900 * b2 + white * 0.1538520;
+                        b3 = 0.86650 * b3 + white * 0.3104856;
+                        b4 = 0.55000 * b4 + white * 0.5329522;
+                        b5 = -0.7616 * b5 - white * 0.0168980;
+                        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.048;
+                        b6 = white * 0.115926;
+                    }
+                }
+                return buf;
+            }
+
+            stopChannel(id) {
+                const ch = this.channels[id];
+                if (!ch) return;
+                if (ch.timer) {
+                    clearInterval(ch.timer);
+                    ch.timer = null;
+                }
+                ch.nodes.forEach(n => {
+                    try { if (n.stop) n.stop(); } catch (_) {}
+                    try { if (n.disconnect) n.disconnect(); } catch (_) {}
+                });
+                ch.nodes = [];
+                ch.gain = null;
+            }
+
+            startChannel(id, gainValue) {
+                this.ensureCtx();
+                this.stopChannel(id);
+                const ch = this.channels[id];
+                const master = this.ctx.createGain();
+                master.gain.setValueAtTime(gainValue, this.ctx.currentTime);
+                master.connect(this.ctx.destination);
+                ch.gain = master;
+                ch.nodes.push(master);
+
+                if (id === 'rain') {
+                    // Steady rainfall bed + high droplet shimmer
+                    const rainBed = this.ctx.createBufferSource();
+                    rainBed.buffer = this.noiseBuffer(4, 'pink');
+                    rainBed.loop = true;
+                    const lp = this.ctx.createBiquadFilter();
+                    lp.type = 'lowpass';
+                    lp.frequency.value = 1650;
+                    rainBed.connect(lp);
+                    lp.connect(master);
+                    rainBed.start();
+
+                    const dropletMist = this.ctx.createBufferSource();
+                    dropletMist.buffer = this.noiseBuffer(4, 'white');
+                    dropletMist.loop = true;
+                    const hp = this.ctx.createBiquadFilter();
+                    hp.type = 'bandpass';
+                    hp.frequency.value = 3400;
+                    hp.Q.value = 0.7;
+                    const mistGain = this.ctx.createGain();
+                    mistGain.gain.value = 0.28;
+                    dropletMist.connect(hp);
+                    hp.connect(mistGain);
+                    mistGain.connect(master);
+                    dropletMist.start();
+
+                    ch.nodes.push(rainBed, lp, dropletMist, hp, mistGain);
+                } else if (id === 'forest') {
+                    // Gentle wind through leaves + melodic songbirds
+                    const breeze = this.ctx.createBufferSource();
+                    breeze.buffer = this.noiseBuffer(4, 'brown');
+                    breeze.loop = true;
+                    const bp = this.ctx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.value = 420;
+                    bp.Q.value = 0.85;
+
+                    const lfo = this.ctx.createOscillator();
+                    lfo.type = 'sine';
+                    lfo.frequency.value = 0.16;
+                    const lfoDepth = this.ctx.createGain();
+                    lfoDepth.gain.value = 180;
+                    lfo.connect(lfoDepth);
+                    lfoDepth.connect(bp.frequency);
+
+                    breeze.connect(bp);
+                    bp.connect(master);
+                    breeze.start();
+                    lfo.start();
+                    ch.nodes.push(breeze, bp, lfo, lfoDepth);
+
+                    const notes = [1760, 1975.5, 2217.5, 2637, 2960];
+                    ch.timer = setInterval(() => {
+                        if (ch.volume <= 0 || Math.random() > 0.65) return;
+                        const now = this.ctx.currentTime;
+                        const chirpCount = Math.random() > 0.65 ? 2 : 1;
+                        for (let c = 0; c < chirpCount; c++) {
+                            const startAt = now + c * 0.16;
+                            const freq = notes[Math.floor(Math.random() * notes.length)];
+                            const osc = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, startAt);
+                            osc.frequency.exponentialRampToValueAtTime(freq * 1.18, startAt + 0.055);
+                            g.gain.setValueAtTime(0.0001, startAt);
+                            g.gain.linearRampToValueAtTime(0.055, startAt + 0.02);
+                            g.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.13);
+                            osc.connect(g);
+                            g.connect(master);
+                            osc.start(startAt);
+                            osc.stop(startAt + 0.14);
+                        }
+                    }, 1500);
+                } else if (id === 'fire') {
+                    // Realistic Fire: deep hearth roar + warm ember glow + crisp wood pops/crackles
+                    const hearthRumble = this.ctx.createBufferSource();
+                    hearthRumble.buffer = this.noiseBuffer(4, 'brown');
+                    hearthRumble.loop = true;
+                    const lowShelf = this.ctx.createBiquadFilter();
+                    lowShelf.type = 'lowpass';
+                    lowShelf.frequency.value = 260;
+
+                    const flameFlicker = this.ctx.createOscillator();
+                    flameFlicker.type = 'sine';
+                    flameFlicker.frequency.value = 2.8;
+                    const flickerGain = this.ctx.createGain();
+                    flickerGain.gain.value = 0.16;
+                    const flameBus = this.ctx.createGain();
+                    flameBus.gain.value = 0.85;
+                    flameFlicker.connect(flickerGain);
+                    flickerGain.connect(flameBus.gain);
+
+                    hearthRumble.connect(lowShelf);
+                    lowShelf.connect(flameBus);
+                    flameBus.connect(master);
+                    hearthRumble.start();
+                    flameFlicker.start();
+                    ch.nodes.push(hearthRumble, lowShelf, flameFlicker, flickerGain, flameBus);
+
+                    // Crisp wood pops & ember crackles
+                    ch.timer = setInterval(() => {
+                        if (ch.volume <= 0) return;
+                        const bursts = Math.random() > 0.75 ? 2 : 1;
+                        for (let b = 0; b < bursts; b++) {
+                            if (Math.random() > 0.72) continue;
+                            const now = this.ctx.currentTime + b * 0.07;
+                            const dur = 0.018 + Math.random() * 0.035;
+                            const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+                            const d = buf.getChannelData(0);
+                            const decayRate = 8 + Math.random() * 14;
+                            for (let i = 0; i < d.length; i++) {
+                                const env = Math.exp(-i / (d.length / decayRate));
+                                d[i] = (Math.random() * 2 - 1) * env;
+                            }
+                            const pop = this.ctx.createBufferSource();
+                            pop.buffer = buf;
+                            const bp = this.ctx.createBiquadFilter();
+                            bp.type = 'bandpass';
+                            bp.frequency.value = 950 + Math.random() * 2400;
+                            bp.Q.value = 1.4 + Math.random() * 2.2;
+                            const pg = this.ctx.createGain();
+                            pg.gain.value = 0.35 + Math.random() * 0.45;
+                            pop.connect(bp);
+                            bp.connect(pg);
+                            pg.connect(master);
+                            pop.start(now);
+                        }
+                    }, 145);
+                } else if (id === 'waterfall') {
+                    // Realistic Waterfall: deep plunging roar + rushing white-water cascade + misty surge LFO
+                    const deepPlunge = this.ctx.createBufferSource();
+                    deepPlunge.buffer = this.noiseBuffer(4, 'brown');
+                    deepPlunge.loop = true;
+                    const plungeLp = this.ctx.createBiquadFilter();
+                    plungeLp.type = 'lowpass';
+                    plungeLp.frequency.value = 460;
+
+                    const rushingSheet = this.ctx.createBufferSource();
+                    rushingSheet.buffer = this.noiseBuffer(4, 'pink');
+                    rushingSheet.loop = true;
+                    const cascadeBp = this.ctx.createBiquadFilter();
+                    cascadeBp.type = 'bandpass';
+                    cascadeBp.frequency.value = 1150;
+                    cascadeBp.Q.value = 0.45;
+
+                    const sprayShimmer = this.ctx.createBufferSource();
+                    sprayShimmer.buffer = this.noiseBuffer(4, 'white');
+                    sprayShimmer.loop = true;
+                    const sprayHp = this.ctx.createBiquadFilter();
+                    sprayHp.type = 'highpass';
+                    sprayHp.frequency.value = 2800;
+                    const sprayGain = this.ctx.createGain();
+                    sprayGain.gain.value = 0.22;
+
+                    // Gentle natural water surge modulation
+                    const surgeLfo = this.ctx.createOscillator();
+                    surgeLfo.type = 'sine';
+                    surgeLfo.frequency.value = 0.22;
+                    const surgeAmt = this.ctx.createGain();
+                    surgeAmt.gain.value = 0.14;
+                    const waterBus = this.ctx.createGain();
+                    waterBus.gain.value = 0.85;
+                    surgeLfo.connect(surgeAmt);
+                    surgeAmt.connect(waterBus.gain);
+
+                    deepPlunge.connect(plungeLp);
+                    plungeLp.connect(waterBus);
+
+                    rushingSheet.connect(cascadeBp);
+                    cascadeBp.connect(waterBus);
+
+                    sprayShimmer.connect(sprayHp);
+                    sprayHp.connect(sprayGain);
+                    sprayGain.connect(waterBus);
+
+                    waterBus.connect(master);
+
+                    deepPlunge.start();
+                    rushingSheet.start();
+                    sprayShimmer.start();
+                    surgeLfo.start();
+
+                    ch.nodes.push(
+                        deepPlunge, plungeLp,
+                        rushingSheet, cascadeBp,
+                        sprayShimmer, sprayHp, sprayGain,
+                        surgeLfo, surgeAmt, waterBus
+                    );
+                }
+            }
+
+            setVolume(id, pct, startAudio = true) {
+                const ch = this.channels[id];
+                if (!ch) return;
+                const clean = Math.max(0, Math.min(100, Number(pct) || 0));
+                ch.volume = clean;
+                const gainVal = (clean / 100) * 0.65;
+
+                if (clean === 0) {
+                    this.stopChannel(id);
+                } else if (startAudio) {
+                    if (!ch.gain) this.startChannel(id, gainVal);
+                    else ch.gain.gain.setTargetAtTime(gainVal, this.ctx.currentTime, 0.03);
+                }
+            }
+
+            resumeSaved() {
+                const active = Object.values(this.channels).some(c => c.volume > 0);
+                if (!active) return;
+                this.ensureCtx();
+                Object.entries(this.channels).forEach(([id, ch]) => {
+                    if (ch.volume > 0 && !ch.gain) {
+                        this.startChannel(id, (ch.volume / 100) * 0.65);
+                    }
+                });
+            }
+
+            playCompletionChime() {
+                try {
+                    this.ensureCtx();
+                    const freqs = [523.25, 659.25, 783.99, 1046.5];
+                    freqs.forEach((f, idx) => {
+                        const now = this.ctx.currentTime + idx * 0.12;
+                        const osc = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(f, now);
+                        g.gain.setValueAtTime(0.0001, now);
+                        g.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+                        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+                        osc.connect(g);
+                        g.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 1.15);
+                    });
+                } catch (_) {}
+            }
+        }
+
+        const soundEngine = new NatureSoundEngine();
+
+        /* =========================================================================
+           3. DEVICE STORAGE (LOCALSTORAGE) STATE
+           ========================================================================= */
+        const STORAGE_KEY = 'terra_focus_clean_v2';
+
+        const DEFAULT_DATA = {
+            mode: 'focus', // 'focus' | 'shortRest' | 'longRest'
+            durations: {
+                focus: 25,
+                shortRest: 5,
+                longRest: 15
+            },
+            species: 'tomato',
+            plantName: 'Sunny Tomato',
+            sounds: {
+                rain: 0,
+                forest: 0,
+                fire: 0,
+                waterfall: 0
+            },
+            garden: [],
+            todayDate: new Date().toISOString().slice(0, 10),
+            todayFocusMinutes: 0,
+            todayTomatoes: 0
+        };
+
+        let appData = loadData();
+        let totalSeconds = appData.durations[appData.mode] * 60;
+        let remainingSeconds = totalSeconds;
+        let timerId = null;
+        let running = false;
+        let lastStageDrawn = 0;
+        let modalEditingId = null;
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('terra_focus_clean_v1');
+                if (!raw) return structuredClone(DEFAULT_DATA);
+                const parsed = JSON.parse(raw);
+                const merged = {
+                    ...structuredClone(DEFAULT_DATA),
+                    ...parsed,
+                    durations: { ...DEFAULT_DATA.durations, ...(parsed.durations || {}) },
+                    sounds: {
+                        rain: parsed.sounds?.rain || 0,
+                        forest: parsed.sounds?.forest || 0,
+                        fire: parsed.sounds?.fire || 0,
+                        waterfall: parsed.sounds?.waterfall || parsed.sounds?.stream || 0
+                    },
+                    garden: Array.isArray(parsed.garden) ? parsed.garden : []
+                };
+                const today = new Date().toISOString().slice(0, 10);
+                if (merged.todayDate !== today) {
+                    merged.todayDate = today;
+                    merged.todayFocusMinutes = 0;
+                    merged.todayTomatoes = 0;
+                }
+                return merged;
+            } catch (_) {
+                return structuredClone(DEFAULT_DATA);
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (_) {}
+        }
+
+        /* =========================================================================
+           4. SMOOTH DRAG-ENABLED RANGE SLIDER HELPER (TOUCH + MOUSE)
+           ========================================================================= */
+        function attachSmoothSlider(sliderEl, onValueChange) {
+            if (!sliderEl) return;
+            let dragging = false;
+
+            const computeValueFromClientX = (clientX) => {
+                const rect = sliderEl.getBoundingClientRect();
+                if (!rect.width) return Number(sliderEl.value);
+                const min = Number(sliderEl.min) || 0;
+                const max = Number(sliderEl.max) || 100;
+                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                return Math.round(min + ratio * (max - min));
+            };
+
+            const emit = (val) => {
+                const num = Number(val);
+                if (String(sliderEl.value) !== String(num)) {
+                    sliderEl.value = num;
+                }
+                onValueChange(num);
+            };
+
+            // Native input & change support (keyboard + accessibility + mouse/touch)
+            sliderEl.addEventListener('input', (e) => emit(e.target.value));
+            sliderEl.addEventListener('change', (e) => emit(e.target.value));
+
+            // Pointer drag support for reliable dragging across desktop & mobile
+            sliderEl.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                try { sliderEl.setPointerCapture(e.pointerId); } catch (_) {}
+                emit(computeValueFromClientX(e.clientX));
+            });
+
+            sliderEl.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                emit(computeValueFromClientX(e.clientX));
+            });
+
+            const endPointerDrag = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                try { sliderEl.releasePointerCapture(e.pointerId); } catch (_) {}
+            };
+
+            sliderEl.addEventListener('pointerup', endPointerDrag);
+            sliderEl.addEventListener('pointercancel', endPointerDrag);
+
+            // Explicit touch events for mobile touchscreens
+            sliderEl.addEventListener('touchstart', (e) => {
+                if (!e.touches || !e.touches.length) return;
+                dragging = true;
+                emit(computeValueFromClientX(e.touches[0].clientX));
+            }, { passive: true });
+
+            sliderEl.addEventListener('touchmove', (e) => {
+                if (!dragging || !e.touches || !e.touches.length) return;
+                emit(computeValueFromClientX(e.touches[0].clientX));
+            }, { passive: true });
+
+            sliderEl.addEventListener('touchend', () => {
+                dragging = false;
+            }, { passive: true });
+        }
+
+        /* =========================================================================
+           5. VIEW SWITCHING (FOCUS STUDIO / MY GARDEN)
+           ========================================================================= */
+        function switchView(view) {
+            const studioEl = document.getElementById('view-studio');
+            const gardenEl = document.getElementById('view-garden');
+            const tabStudio = document.getElementById('tab-studio');
+            const tabGarden = document.getElementById('tab-garden');
+
+            if (view === 'garden') {
+                studioEl.classList.add('hidden');
+                gardenEl.classList.remove('hidden');
+
+                tabGarden.className = 'min-h-[36px] px-3 sm:px-4 py-1 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white text-forest shadow-2xs flex items-center gap-1.5';
+                tabStudio.className = 'min-h-[36px] px-3 sm:px-4 py-1 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-forest-muted hover:text-forest';
+                renderGarden();
+            } else {
+                gardenEl.classList.add('hidden');
+                studioEl.classList.remove('hidden');
+
+                tabStudio.className = 'min-h-[36px] px-3 sm:px-4 py-1 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-white text-forest shadow-2xs';
+                tabGarden.className = 'min-h-[36px] px-3 sm:px-4 py-1 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-forest-muted hover:text-forest flex items-center gap-1.5';
+            }
+        }
+
+        /* =========================================================================
+           6. TIMER, DURATION & PLANT GROWTH
+           ========================================================================= */
+        function selectMode(mode) {
+            pauseTimer();
+            appData.mode = mode;
+            saveData();
+
+            document.querySelectorAll('.mode-pill').forEach(btn => {
+                const active = btn.getAttribute('data-mode') === mode;
+                if (active) {
+                    const color = mode === 'focus' ? 'bg-terracotta' : 'bg-forest-emerald';
+                    btn.className = `mode-pill min-h-[40px] px-2 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${color} text-white shadow-2xs`;
+                } else {
+                    btn.className = 'mode-pill min-h-[40px] px-2 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-forest-muted dark:text-night-muted hover:text-forest dark:hover:text-night-text';
+                }
+            });
+
+            const progressCircle = document.getElementById('ring-progress');
+            progressCircle.setAttribute('stroke', mode === 'focus' ? '#D95D39' : '#2D6A4F');
+
+            const mins = appData.durations[mode];
+            syncDurationInputs(mins);
+            totalSeconds = mins * 60;
+            remainingSeconds = totalSeconds;
+            lastStageDrawn = 0;
+            updateClockAndPlant(true);
+            updateLabels();
+        }
+
+        function setDurationMinutes(val) {
+            const mins = Math.max(1, Math.min(180, parseInt(val, 10) || 25));
+            appData.durations[appData.mode] = mins;
+            saveData();
+            syncDurationInputs(mins);
+
+            if (!running) {
+                totalSeconds = mins * 60;
+                remainingSeconds = totalSeconds;
+                lastStageDrawn = 0;
+                updateClockAndPlant(true);
+            }
+            updateLabels();
+        }
+
+        function adjustDuration(delta) {
+            setDurationMinutes(appData.durations[appData.mode] + delta);
+        }
+
+        function syncDurationInputs(mins) {
+            document.getElementById('custom-minutes-input').value = mins;
+            const slider = document.getElementById('duration-slider');
+            if (slider) slider.value = Math.min(120, mins);
+            document.getElementById('duration-badge').textContent = `${mins}m`;
+
+            document.querySelectorAll('.preset-pill').forEach(btn => {
+                const p = Number(btn.getAttribute('data-preset'));
+                if (p === mins) {
+                    btn.className = 'preset-pill min-h-[36px] px-2.5 py-1 rounded-xl font-mono text-xs font-semibold bg-terracotta-soft text-terracotta border border-terracotta/30 transition-colors';
+                } else {
+                    btn.className = 'preset-pill min-h-[36px] px-2.5 py-1 rounded-xl font-mono text-xs font-semibold bg-stone text-forest-muted hover:text-forest border border-transparent transition-colors';
+                }
+            });
+        }
+
+        function toggleStartPause() {
+            if (running) pauseTimer();
+            else startTimer();
+        }
+
+        function startTimer() {
+            if (running) return;
+            soundEngine.resumeSaved();
+            running = true;
+            document.getElementById('plant-pot-stage').classList.add('animate-gentle-breeze');
+            updateLabels();
+
+            timerId = setInterval(() => {
+                if (remainingSeconds > 0) {
+                    remainingSeconds--;
+                    updateClockAndPlant(false);
+                } else {
+                    finishCurrentPhase();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            running = false;
+            clearInterval(timerId);
+            timerId = null;
+            document.getElementById('plant-pot-stage').classList.remove('animate-gentle-breeze');
+            updateLabels();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            totalSeconds = appData.durations[appData.mode] * 60;
+            remainingSeconds = totalSeconds;
+            lastStageDrawn = 0;
+            updateClockAndPlant(true);
+            updateLabels();
+        }
+
+        function completeSessionNow() {
+            pauseTimer();
+            remainingSeconds = 0;
+            updateClockAndPlant(true);
+            finishCurrentPhase();
+        }
+
+        function finishCurrentPhase() {
+            soundEngine.playCompletionChime();
+            if (appData.mode === 'focus') {
+                const earnedMins = appData.durations.focus;
+                const plantLabel = getCleanPlantName();
+                const sp = PLANT_SPECIES[appData.species] || PLANT_SPECIES.tomato;
+
+                appData.garden.unshift({
+                    id: 'plant_' + Date.now(),
+                    name: plantLabel,
+                    species: sp.id,
+                    minutes: earnedMins,
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                });
+                appData.todayFocusMinutes += earnedMins;
+                appData.todayTomatoes += 1;
+                appData.plantName = pickNextDefaultName(sp.id, plantLabel);
+                document.getElementById('plant-name-input').value = appData.plantName;
+                saveData();
+
+                renderStats();
+                renderGarden();
+                showToast(`Harvested "${plantLabel}" into My Garden!`);
+                selectMode('shortRest');
+            } else {
+                showToast('Rest finished — ready to focus!');
+                selectMode('focus');
+            }
+        }
+
+        function updateClockAndPlant(forceDraw) {
+            const mins = Math.floor(remainingSeconds / 60);
+            const secs = remainingSeconds % 60;
+            const text = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById('clock-display').textContent = text;
+            document.title = running ? `${text} — Terra Focus` : 'Terra Focus — Pomodoro & Botanical Garden Studio';
+
+            const pct = totalSeconds > 0 ? ((totalSeconds - remainingSeconds) / totalSeconds) * 100 : 0;
+            const circumference = 716.28;
+            const offset = circumference - (Math.min(100, Math.max(0, pct)) / 100) * circumference;
+            document.getElementById('ring-progress').setAttribute('stroke-dashoffset', offset.toFixed(2));
+
+            let stage = 1;
+            let badge = 'Stage 1/5 • Seed';
+            if (appData.mode !== 'focus') {
+                stage = 5;
+                badge = 'Resting in Bloom';
+            } else if (pct >= 100) {
+                stage = 5; badge = 'Stage 5/5 • Full Bloom';
+            } else if (pct >= 70) {
+                stage = 4; badge = 'Stage 4/5 • Budding';
+            } else if (pct >= 40) {
+                stage = 3; badge = 'Stage 3/5 • Growing';
+            } else if (pct >= 15) {
+                stage = 2; badge = 'Stage 2/5 • Sprout';
+            }
+
+            document.getElementById('stage-label').textContent = badge;
+            if (stage !== lastStageDrawn || forceDraw) {
+                lastStageDrawn = stage;
+                document.getElementById('plant-pot-stage').innerHTML = buildPlantSVG(appData.species, stage);
+            }
+        }
+
+        function updateLabels() {
+            const btn = document.getElementById('start-pause-btn');
+            if (running) {
+                btn.textContent = 'Pause';
+            } else if (appData.mode === 'focus') {
+                btn.textContent = remainingSeconds < totalSeconds ? 'Resume Focus' : 'Start Focus';
+            } else {
+                btn.textContent = remainingSeconds < totalSeconds ? 'Resume Rest' : 'Start Rest';
+            }
+
+            const sub = document.getElementById('session-subtitle');
+            if (appData.mode === 'focus') {
+                sub.innerHTML = `Growing <strong id="active-plant-preview" class="text-forest dark:text-night-text font-semibold">${escapeHtml(getCleanPlantName())}</strong>`;
+            } else {
+                sub.textContent = 'Relax and recharge before your next focus plant';
+            }
+        }
+
+        /* =========================================================================
+           7. SPECIES PICKER & CUSTOM PLANT NAMING
+           ========================================================================= */
+        function renderSpeciesPicker() {
+            const container = document.getElementById('species-grid');
+            container.innerHTML = Object.values(PLANT_SPECIES).map(sp => {
+                const selected = sp.id === appData.species;
+                return `
+                    <button type="button" onclick="chooseSpecies('${sp.id}')" class="min-h-[52px] px-1.5 py-2 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition-all ${
+                        selected
+                        ? 'bg-forest-soft border-forest-emerald text-forest shadow-2xs'
+                        : 'bg-alabaster border-hairline text-forest-muted hover:text-forest'
+                    }">
+                        <span class="text-base leading-none">${sp.emoji}</span>
+                        <span class="text-[11px] font-semibold truncate max-w-full">${sp.short}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function chooseSpecies(speciesId) {
+            const sp = PLANT_SPECIES[speciesId];
+            if (!sp) return;
+            const prevDefault = Object.values(PLANT_SPECIES).some(item => item.suggestions.includes(appData.plantName));
+            appData.species = speciesId;
+            if (prevDefault || !appData.plantName.trim()) {
+                appData.plantName = sp.suggestions[0];
+                document.getElementById('plant-name-input').value = appData.plantName;
+            }
+            saveData();
+            renderSpeciesPicker();
+            updateClockAndPlant(true);
+            updateLabels();
+        }
+
+        function onPlantNameInput(val) {
+            appData.plantName = val;
+            saveData();
+            updateLabels();
+        }
+
+        function pickSuggestedName() {
+            const sp = PLANT_SPECIES[appData.species] || PLANT_SPECIES.tomato;
+            const current = appData.plantName.trim();
+            const next = sp.suggestions.find(s => s !== current) || sp.suggestions[0];
+            appData.plantName = next;
+            document.getElementById('plant-name-input').value = next;
+            saveData();
+            updateLabels();
+        }
+
+        function pickNextDefaultName(speciesId, usedName) {
+            const sp = PLANT_SPECIES[speciesId] || PLANT_SPECIES.tomato;
+            return sp.suggestions.find(s => s !== usedName) || sp.suggestions[0];
+        }
+
+        function getCleanPlantName() {
+            const trimmed = (appData.plantName || '').trim();
+            if (trimmed) return trimmed;
+            return (PLANT_SPECIES[appData.species] || PLANT_SPECIES.tomato).suggestions[0];
+        }
+
+        /* =========================================================================
+           8. NATURE SOUNDS RENDERING & DRAG CONTROLS
+           ========================================================================= */
+        function renderSoundChannels() {
+            const container = document.getElementById('sound-channels');
+            container.innerHTML = Object.entries(soundEngine.channels).map(([id, ch]) => {
+                const vol = appData.sounds[id] || 0;
+                const active = vol > 0;
+                return `
+                    <div class="flex items-center gap-3">
+                        <button id="sound-icon-btn-${id}" type="button" onclick="toggleSoundChannel('${id}')" class="w-10 h-10 rounded-xl border flex items-center justify-center text-base shrink-0 transition-colors ${
+                            active
+                            ? 'bg-forest-soft border-forest-emerald'
+                            : 'bg-stone border-hairline'
+                        }" aria-label="Toggle ${ch.label}">
+                            ${ch.icon}
+                        </button>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between text-xs mb-0.5">
+                                <span class="font-semibold text-forest truncate">${ch.label}</span>
+                                <span id="vol-label-${id}" class="font-mono text-[11px] text-forest-muted tabular-nums">${vol}%</span>
+                            </div>
+                            <input id="vol-slider-${id}" type="range" min="0" max="100" value="${vol}" class="w-full terra-slider" aria-label="${ch.label} volume">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Attach smooth drag handlers without destroying DOM mid-drag
+            Object.keys(soundEngine.channels).forEach(id => {
+                const slider = document.getElementById(`vol-slider-${id}`);
+                attachSmoothSlider(slider, (pct) => {
+                    updateSoundVolumeUIOnly(id, pct);
+                });
+            });
+        }
+
+        function updateSoundVolumeUIOnly(id, value) {
+            const pct = Math.max(0, Math.min(100, Number(value) || 0));
+            const prev = appData.sounds[id] || 0;
+            appData.sounds[id] = pct;
+            saveData();
+            soundEngine.setVolume(id, pct, true);
+
+            const label = document.getElementById(`vol-label-${id}`);
+            if (label) label.textContent = `${pct}%`;
+
+            const iconBtn = document.getElementById(`sound-icon-btn-${id}`);
+            if (iconBtn && ((prev > 0) !== (pct > 0))) {
+                iconBtn.className = `w-10 h-10 rounded-xl border flex items-center justify-center text-base shrink-0 transition-colors ${
+                    pct > 0
+                    ? 'bg-forest-soft border-forest-emerald'
+                    : 'bg-stone border-hairline'
+                }`;
+            }
+        }
+
+        function toggleSoundChannel(id) {
+            const current = appData.sounds[id] || 0;
+            const next = current > 0 ? 0 : 50;
+            updateSoundVolumeUIOnly(id, next);
+            const slider = document.getElementById(`vol-slider-${id}`);
+            if (slider) slider.value = next;
+        }
+
+        function muteAllSounds() {
+            Object.keys(appData.sounds).forEach(id => {
+                appData.sounds[id] = 0;
+                soundEngine.setVolume(id, 0, false);
+                const label = document.getElementById(`vol-label-${id}`);
+                const slider = document.getElementById(`vol-slider-${id}`);
+                const iconBtn = document.getElementById(`sound-icon-btn-${id}`);
+                if (label) label.textContent = '0%';
+                if (slider) slider.value = 0;
+                if (iconBtn) iconBtn.className = 'w-10 h-10 rounded-xl border flex items-center justify-center text-base shrink-0 transition-colors bg-stone border-hairline';
+            });
+            saveData();
+        }
+
+        function toggleSoundChannel(id) {
+            const current = appData.sounds[id] || 0;
+            changeSoundVolume(id, current > 0 ? 0 : 45);
+        }
+
+        function changeSoundVolume(id, value) {
+            const pct = Math.max(0, Math.min(100, Number(value) || 0));
+            appData.sounds[id] = pct;
+            saveData();
+            soundEngine.setVolume(id, pct, true);
+
+            const label = document.getElementById(`vol-label-${id}`);
+            const slider = document.getElementById(`vol-slider-${id}`);
+            if (label) label.textContent = `${pct}%`;
+            if (slider) slider.value = pct;
+            renderSoundChannels();
+        }
+
+        function muteAllSounds() {
+            Object.keys(appData.sounds).forEach(id => {
+                appData.sounds[id] = 0;
+                soundEngine.setVolume(id, 0, false);
+            });
+            saveData();
+            renderSoundChannels();
+        }
+
+        /* =========================================================================
+           9. MY GARDEN (HISTORY OF FOCUS PLANTS) & RENAME / DELETE
+           ========================================================================= */
+        function populateGardenFilterOptions() {
+            const select = document.getElementById('garden-filter-species');
+            select.innerHTML = `<option value="all">All Species</option>` +
+                Object.values(PLANT_SPECIES).map(sp => `<option value="${sp.id}">${sp.emoji} ${sp.name}</option>`).join('');
+        }
+
+        function renderStats() {
+            document.getElementById('header-plant-count').textContent = appData.garden.length;
+            document.getElementById('stat-today-mins').textContent = `${appData.todayFocusMinutes}m`;
+            document.getElementById('stat-garden-total').textContent = appData.garden.length;
+            document.getElementById('stat-rest-mins').textContent = `${appData.durations.shortRest}m`;
+            document.getElementById('tomato-cycle-badge').textContent = `${appData.todayTomatoes} 🍅`;
+        }
+
+        function renderGarden() {
+            const filter = document.getElementById('garden-filter-species').value;
+            const grid = document.getElementById('garden-cards-grid');
+            const list = filter === 'all'
+                ? appData.garden
+                : appData.garden.filter(item => item.species === filter);
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white dark:bg-night-surface rounded-3xl border border-hairline dark:border-night-border p-8 sm:p-10 text-center">
+                        <div class="text-3xl mb-2">🌱</div>
+                        <h2 class="font-display font-bold text-base sm:text-lg text-forest dark:text-night-text">No plants in your garden yet</h2>
+                        <p class="text-xs sm:text-sm text-forest-muted dark:text-night-muted mt-1 mb-4">Complete a focus session to grow and save your first plant.</p>
+                        <button type="button" onclick="switchView('studio')" class="min-h-[40px] px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold transition-colors">
+                            Start Focusing
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(item => {
+                const sp = PLANT_SPECIES[item.species] || PLANT_SPECIES.tomato;
+                return `
+                    <article onclick="openPlantModal('${item.id}')" class="cursor-pointer bg-white rounded-3xl border border-hairline hover:border-forest-emerald p-4 sm:p-5 shadow-2xs transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] font-mono text-forest-muted mb-2">
+                                <span class="px-2 py-0.5 rounded-md bg-terracotta-soft text-terracotta font-bold tabular-nums">${item.minutes} min</span>
+                                <span>${escapeHtml(item.date)}</span>
+                            </div>
+
+                            <div class="w-32 h-32 mx-auto my-1">
+                                ${buildPlantSVG(sp.id, 5)}
+                            </div>
+
+                            <div class="mt-2 px-3 py-1.5 rounded-xl bg-brass-soft border border-brass-border text-center">
+                                <h3 class="font-display font-bold text-sm text-forest truncate">${escapeHtml(item.name)}</h3>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-hairline flex items-center justify-between text-xs text-forest-muted">
+                            <span>${sp.emoji} ${sp.name}</span>
+                            <span class="font-semibold text-forest-emerald">Rename / View</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openPlantModal(id) {
+            const plant = appData.garden.find(p => p.id === id);
+            if (!plant) return;
+            modalEditingId = id;
+            const sp = PLANT_SPECIES[plant.species] || PLANT_SPECIES.tomato;
+
+            document.getElementById('modal-plant-svg').innerHTML = buildPlantSVG(sp.id, 5);
+            document.getElementById('modal-plant-species').textContent = `${sp.emoji} ${sp.name}`;
+            document.getElementById('modal-plant-heading').textContent = plant.name;
+            document.getElementById('modal-plant-meta').textContent = `${plant.minutes}m focus • ${plant.date}`;
+            document.getElementById('modal-rename-input').value = plant.name;
+
+            const modal = document.getElementById('plant-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePlantModal() {
+            modalEditingId = null;
+            const modal = document.getElementById('plant-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveModalPlantName() {
+            if (!modalEditingId) return;
+            const plant = appData.garden.find(p => p.id === modalEditingId);
+            if (!plant) return;
+            const updated = document.getElementById('modal-rename-input').value.trim();
+            if (updated) {
+                plant.name = updated;
+                saveData();
+                renderGarden();
+                showToast('Plant name updated');
+            }
+            closePlantModal();
+        }
+
+        function deleteModalPlant() {
+            if (!modalEditingId) return;
+            appData.garden = appData.garden.filter(p => p.id !== modalEditingId);
+            saveData();
+            renderStats();
+            renderGarden();
+            closePlantModal();
+            showToast('Plant removed from garden');
+        }
+
+        /* =========================================================================
+           10. TOAST & INITIALIZATION
+           ========================================================================= */
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+            }, 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateGardenFilterOptions();
+            renderSpeciesPicker();
+            renderSoundChannels();
+
+            attachSmoothSlider(document.getElementById('duration-slider'), (mins) => {
+                setDurationMinutes(mins);
+            });
+
+            Object.entries(appData.sounds).forEach(([id, vol]) => {
+                if (vol > 0) soundEngine.setVolume(id, vol, false);
+            });
+
+            document.getElementById('plant-name-input').value = appData.plantName || 'Sunny Tomato';
+            selectMode(appData.mode);
+            renderStats();
+            renderGarden();
+
+            document.addEventListener('pointerdown', () => {
+                soundEngine.resumeSaved();
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>
